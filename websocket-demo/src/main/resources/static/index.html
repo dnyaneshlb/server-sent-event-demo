@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Boot WebSocket Demo</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #chatbox { border: 1px solid #ccc; height: 200px; overflow-y: scroll; padding: 10px; margin-bottom: 10px; background: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+<h2>💬 Bidirectional Live Chat</h2>
+<div id="chatbox"></div>
+
+<input type="text" id="messageInput" placeholder="Type a message..." />
+<button onclick="sendMessage()">Send to Server</button>
+
+<script>
+    // 1. Establish native browser WebSocket connection (ws:// instead of http://)
+    const socket = new WebSocket('ws://localhost:8080/chat');
+    const chatbox = document.getElementById('chatbox');
+
+    // Handle incoming data sent from Java's session.sendMessage()
+    socket.onmessage = (event) => {
+        const p = document.createElement('p');
+        p.textContent = event.data;
+        chatbox.appendChild(p);
+        chatbox.scrollTop = chatbox.scrollHeight; // Auto scroll down
+    };
+
+    // 2. Send data back to the backend
+    function sendMessage() {
+        const input = document.getElementById('messageInput');
+        if (input.value.trim() !== "") {
+            socket.send(input.value); // Pushes text data up the existing TCP tunnel
+            input.value = "";
+        }
+    }
+</script>
+</body>
+</html>
